@@ -374,3 +374,30 @@ details.help.sec>summary{color:inherit}details.help.sec>summary h2{margin:0}deta
 .remguide{margin:8px 0}.remsteps{margin:6px 0 0;padding-left:22px}.remsteps li{margin:6px 0;line-height:1.5}
 .remico{width:22px;height:22px;vertical-align:-6px;margin-right:4px;border-radius:5px}
 #remindCard [hidden]{display:none!important}
+/* v1.12 界面改版：查询与翻译 Tab、今日页四组、❓说明折叠、最近导入、材料库搜索/排序/文件夹、复习两个按钮与自选 */
+#tabbar a span:last-child{white-space:nowrap;letter-spacing:-.2px}
+.hometop{margin-bottom:8px}
+.helpbtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;margin:0 0 0 2px;border:0;background:none;cursor:pointer;vertical-align:middle;flex:0 0 auto}
+.helpbtn span{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #b9c4bf;color:var(--mut);font-size:14px;font-weight:700;line-height:1;background:#fff}
+.helpbtn.on span{background:var(--ac);border-color:var(--ac);color:#fff}
+.helpbody{margin:6px 0 8px}
+.dhead{display:flex;align-items:center;gap:8px;min-width:0}.dhead .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsentcard .dsent{border-top:0;margin-top:4px;padding-top:0}.dsentcard .remind{margin-bottom:6px}
+.dlesson .lslist{margin:6px 0 8px;padding:0;list-style:none;counter-reset:ls}.lslist li{counter-increment:ls}
+.lslist .lsrow{display:flex;gap:8px;align-items:baseline;width:100%;min-height:44px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.lslist .lsrow::before{content:counter(ls) '.';color:var(--mut);font-size:13px;min-width:18px}.lslist .lsrow .lsi{margin-left:auto;font-size:13px;opacity:.6;flex:0 0 auto}.lslist .lsrow>span.lst{flex:1;min-width:0}
+.lslist li.on .lsrow{background:#fff3c4}.lszh{display:block}
+.daily#dailyCard .dhead{margin-bottom:6px}
+.rvbtns{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.rvbtns .btn{flex:1 1 140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.rvbtns small{font-weight:400;font-size:12px;opacity:.85}
+.searchrow{display:flex;gap:8px;align-items:center;margin:8px 0}.searchrow input{flex:1;min-width:0;margin:0}.searchrow select{flex:0 0 auto;width:auto;max-width:44%;min-height:44px;margin:0}
+.fbar{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding:2px 0 6px;margin:4px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fbar::-webkit-scrollbar{display:none}.fbar .chip{flex:0 0 auto}.libbar .fnew{border-style:dashed;color:var(--ac)}
+.fcur{align-items:center;margin:4px 0 6px}
+.mstat{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--mut)}.mstat strong{color:var(--ink);font-weight:600}
+.pbar{display:block;height:4px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.pbar i{display:block;height:100%;background:var(--ac)}
+.mrow .mfold{align-self:center}
+.recentimp{margin-top:18px}.riitem .rilead{font-size:13px;color:#4a5753;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#riMore{width:100%;margin-top:8px}
+.cpsum{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tier{font-size:12px;border-radius:10px;padding:2px 8px;background:#eef0f5;color:#555;white-space:nowrap}.tier.t1{background:#fde8e4;color:#a23b1f}.tier.t2{background:#e6f3ea;color:#1f6b35}
+.cplist{list-style:none;padding:0;margin:0 0 10px;max-height:38vh;overflow:auto}.cpi{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.cpi .grow{min-width:0;overflow-wrap:anywhere}
+.cpn{align-items:center;margin:6px 0}
+@media (pointer:coarse){.helpbtn{width:44px;height:44px}.fbar .chip,.cpn .chip{min-height:44px}.mrow .mfold{min-height:44px;min-width:44px}}
+.helpbody[hidden],.lszh[hidden]{display:none!important}
