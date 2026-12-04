@@ -48,3 +48,19 @@ export function wordsHtml(en) {
   return en.split(/([A-Za-z][A-Za-z'’-]*)/).map(p => /^[A-Za-z]/.test(p) ? `<span class="w" data-w data-k="${k++}">${esc(p)}</span>` : esc(p)).join('');
 }
 export const tokensOf = en => en.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+// v1.12 “说明”折叠：标题旁放一个 ❓ 图标按钮，默认收起，点开才显示解释文字（再点收起）。
+// 用法：`${helpBtn('hRv')}` 放在标题旁，`${helpBody('hRv', html)}` 放在要显示的位置；点击由下面的全局委托处理。
+export const helpBtn = (id, label = '说明') => `<button type="button" class="helpbtn" data-help="${id}" aria-expanded="false" aria-controls="${id}" aria-label="${label}" title="${label}"><span aria-hidden="true">?</span></button>`;
+export const helpBody = (id, html) => `<div class="helpbody note small" id="${id}" hidden>${html}</div>`;
+if (typeof document !== 'undefined') document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-help]'); if (!b) return;
+  const el = document.getElementById(b.dataset.help); if (!el) return;
+  el.hidden = !el.hidden; b.setAttribute('aria-expanded', String(!el.hidden)); b.classList.toggle('on', !el.hidden);
+});
+/** 相对时间：今天 / 昨天 / N 天前 / 月日 */
+export function relDay(ts, now = Date.now()) {
+  if (!ts) return '';
+  const d0 = new Date(now); d0.setHours(0, 0, 0, 0); const d = new Date(ts); d.setHours(0, 0, 0, 0);
+  const n = Math.round((d0 - d) / 86400000);
+  return n <= 0 ? '今天' : n === 1 ? '昨天' : n < 7 ? n + ' 天前' : fmtDate(ts);
+}

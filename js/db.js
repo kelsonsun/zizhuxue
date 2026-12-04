@@ -148,7 +148,7 @@ export async function exportAll() {
   return {
     app: 'zizhuxue', version: 1, exportedAt: new Date().toISOString(),
     materials: await getAll('materials'), cards: await getAll('cards'), reviews: await getAll('reviews'),
-    settings: await meta.get('settings', {}), tombstones: await meta.get('tombstones', []),
+    settings: await meta.get('settings', {}), tombstones: await meta.get('tombstones', []), libFolders: await meta.get('libFolders', []), // v1.12 材料库文件夹清单
     trial: await meta.get('trial', null), license: (await meta.get('license', null))?.code || null, // v1.9：试用记录和激活码跟着备份走（导入时次数取最大，清数据再导入也不会重置）
   };
 }
@@ -163,6 +163,7 @@ export async function importAll(data, { mode = 'merge' } = {}) {
   if (mode === 'replace') for (const r of data.reviews || []) await put('reviews', { ...r, id: r.id || uid() });
   if (data.settings && mode === 'replace') await meta.set('settings', data.settings);
   if (data.trial) { const cur = await meta.get('trial', null) || {}; await meta.set('trial', { ...cur, used: Math.max(+cur.used || 0, +data.trial.used || 0), last: Math.max(+cur.last || 0, +data.trial.last || 0), first: Math.min(...[cur.first, data.trial.first].filter(x => x > 0), Date.now()), log: cur.log || data.trial.log || [] }); }
+  if (Array.isArray(data.libFolders) && data.libFolders.length) { const cur = await meta.get('libFolders', []); const ids = new Set(cur.map(f => f.id)); await meta.set('libFolders', [...cur, ...data.libFolders.filter(f => f && f.id && f.name && !ids.has(f.id))]); } // v1.12 文件夹：合并，不覆盖本机已有的
   if (data.license && !(await meta.get('license', null))?.code) await meta.set('license', { code: data.license, at: Date.now() });
   return { materials: nm, cards: nc };
 }

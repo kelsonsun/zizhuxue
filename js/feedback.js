@@ -25,7 +25,7 @@ export function deviceInfo(ua = '', { w, h, dpr, standalone, lang } = {}) {
 /** 页面地址 → 中文页面名 */
 export function pageName(hash = '') {
   const h = String(hash).replace(/^#\/?/, '').split('?')[0]; const n = h.split('/')[0];
-  return ({ '': '首页', import: '导入', draft: '拆句预览/编辑句子', asr: '转写', library: '材料库', lesson: '学习页', book: '书', review: '复习', quiz: '测验', me: '我的', roots: '词根' }[n] || n) + (h ? `（#/${h}）` : '');
+  return ({ '': '首页', import: '导入', draft: '拆句预览/编辑句子', asr: '转写', library: '材料库', lesson: '学习页', book: '书', review: '复习', quiz: '测验', me: '我的', roots: '词根', lookup: '查询与翻译' }[n] || n) + (h ? `（#/${h}）` : '');
 }
 export function envNow() {
   const n = globalThis.navigator || {}; const s = globalThis.screen || {};

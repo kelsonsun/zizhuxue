@@ -21,6 +21,7 @@ const routes = {
   review: () => import('./views/review.js'),
   quiz: () => import('./views/quiz.js'),
   me: () => import('./views/settings.js'),
+  lookup: () => import('./views/lookup.js'),
   roots: () => import('./views/roots.js'),
   vocab: () => import('./views/vocab.js'),
   achieve: () => import('./views/achieve.js'),
@@ -31,7 +32,7 @@ const routes = {
   pay: () => import('./views/pay.js'),
   invite: () => import('./views/invite.js'),
 };
-const TABS = [['', '今日', '🏠'], ['import', '导入', '➕'], ['library', '材料库', '📚'], ['review', '复习', '🔁'], ['me', '我的', '👤']];
+const TABS = [['', '今日', '🏠'], ['lookup', '查询与翻译', '🔍'], ['import', '导入', '➕'], ['library', '材料库', '📚'], ['review', '复习', '🔁'], ['me', '我的', '👤']];
 let cleanup = null, navSeq = 0;
 const LOCKED_VIEWS = new Set(['review', 'quiz', 'lesson']);
 // v1.9 学习操作（在复习 / 测验 / 练习 / 课文页点按、打字，或在播放原声 / 朗读）都延续“这一次学习”：停下超过 30 分钟再学才算新的一次
@@ -58,7 +59,7 @@ async function doRender(seq) {
   let loader = routes[name] ?? routes[''];
   // v1.9 试用用完 / 会员到期：复习、测验、练习、学课文改去「会员与激活」页（材料、数据照样能看、能导出）
   if (LOCKED_VIEWS.has(name)) { try { const g = await (await import('./license.js')).info(); if (seq !== navSeq) return; if (g.locked) { loader = routes.unlock; params.from = location.hash; if (name === 'lesson' && args[0]) params.id = args[0]; } } catch (e) { console.warn('license', e); } }
-  const tab = { '': '', import: 'import', draft: 'import', asr: 'import', library: 'library', lesson: 'library', book: 'library', quiz: 'library', roots: 'library', bilingual: 'library', shared: 'import', review: 'review', me: 'me' }[name] ?? '';
+  const tab = { '': '', import: 'import', draft: 'import', asr: 'import', library: 'library', lesson: 'library', book: 'library', quiz: 'library', roots: 'library', bilingual: 'library', shared: 'import', review: 'review', me: 'me', lookup: 'lookup' }[name] ?? '';
   $$('#tabbar a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   root.scrollTop = 0; window.scrollTo(0, 0);
   try {

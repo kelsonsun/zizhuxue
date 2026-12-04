@@ -17,7 +17,7 @@ export const STEPS = [
   { id: 'word', part: '③ 收藏生词', route: /^#\/lesson\//, target: firstWord, text: '点句子里的任意一个词，看它的音标、多个词义和你原句里的用法。', done: () => vis($('#wsave')) },
   { id: 'star', part: '③ 收藏生词', target: () => $('#wsave'), text: '点「收藏」：这个词会带着你的原句进入复习。', click: true },
   { id: 'review-tab', part: '④ 做一题复习', target: () => $('#tabbar a[data-tab="review"]'), text: '去「复习」。复习就是练习：按遗忘曲线挑内容，由易到难出题。', done: () => H().startsWith('#/review') },
-  { id: 'review-go', part: '④ 做一题复习', route: /^#\/review/, target: () => $('#go'), text: '这是今天的练习顺序（易→难，最难的在最后）。点「开始练习」。', done: () => !!$('.choices') },
+  { id: 'review-go', part: '④ 做一题复习', route: /^#\/review/, target: () => $('#go'), text: '这是今天的练习顺序（易→难，最难的在最后）。点「系统推荐练习内容」开始。', done: () => !!$('.choices') },
   { id: 'choose', part: '④ 做一题复习', route: /^#\/review/, place: 'top', target: () => [$('.rvcard'), $('.choices')], text: '每题先选一个：「不会」马上看答案，明天再练；「模糊」先给提示再答，答对 9 天后、答错 3 天后再练；「会」直接说/写，答对 12 天后、答错明天再练；「熟练」以后不再出现（点错了 10 秒内可撤销，生词本里也能恢复）。选一个试试。', done: () => +document.documentElement.dataset.rvChose > 0 },
   { id: 'next', part: '④ 做一题复习', route: /^#\/review/, place: 'top', target: () => $('#next') || $('#ansarea'), text: '作答后看判分、答案和「下次复习」时间，然后点「下一题」。', done: () => +document.documentElement.dataset.rvNext > 0 },
 ];
