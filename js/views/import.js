@@ -16,6 +16,22 @@ Doctor: When did the pain start?
 Patient: About three days ago, after I slept in a bad position.
 患者：大概三天前，我睡姿不对之后开始的。`;
 
+// v1.12 表单下方的「最近导入」：每条显示标题（或第一句）的简要提炼；往下翻自动加载更多（也可点「加载更多」）
+async function mountRecent(box) {
+  const R = await import('../recent.js'); const { fmtDate } = await import('../ui.js');
+  const mats = await db.materials.all(); const list = R.recentImports(mats); let page = 0, io = null;
+  const draw = () => {
+    const { items, more } = R.pageOf(list, page);
+    box.innerHTML = `<h2>最近导入 <span class="muted small">${list.length} 份</span></h2>${list.length ? `<div class="list" id="riList">${items.map(m => { const b = R.brief(m, mats); const n = m.kind === 'book' ? mats.filter(x => x.bookId === m.id).length + ' 章' : (m.sentences || []).length + ' 句';
+      return `<a class="item riitem" href="${m.kind === 'book' ? '#/book/' : '#/lesson/'}${esc(m.id)}"><b>${m.kind === 'book' ? '📖 ' : ''}${esc(b.title)}</b>${b.lead ? `<span class="rilead">${esc(b.lead)}</span>` : ''}<span class="muted small">${n} · 导入 ${fmtDate(m.created || m.updatedAt || Date.now())}</span></a>`; }).join('')}</div>
+      ${more ? `<button class="btn" id="riMore">加载更多（还有 ${list.length - items.length} 份）</button>` : `<p class="muted small center" id="riEnd">${list.length > R.PAGE ? '已经到底了' : ''}</p>`}` : '<p class="muted small" id="riNone">还没有导入过材料。</p>'}`;
+    const mb = $('#riMore', box); io?.disconnect();
+    if (mb) { mb.onclick = () => { page++; draw(); }; if ('IntersectionObserver' in window) { io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); page++; draw(); } }, { rootMargin: '200px' }); io.observe(mb); } }
+  };
+  draw();
+  addEventListener('hashchange', () => io?.disconnect(), { once: true });
+}
+
 function toDraft(rows, extra = {}) {
   session.draft = { title: extra.title || '', tags: extra.tags || [], source: extra.source || 'paste', rows: rows.map(r => ({ speaker: r.speaker || '', en: r.en || '', zh: r.zh || '', t0: r.t0 ?? null, t1: r.t1 ?? null })), editId: null, audioId: extra.audioId || null };
   go('#/draft');
@@ -26,7 +42,9 @@ export async function render(root, _a, params) {
   root.innerHTML = `
   <header class="top"><h1>导入素材</h1><span class="muted">你遇到的、想学的内容，都可以直接放进来</span></header>
   <div class="seg" role="tablist">${MODES.map(([k, t]) => `<a role="tab" class="${k === mode ? 'on' : ''}" href="#/import?m=${k}">${t}</a>`).join('')}</div>
-  <div id="panel"></div>`;
+  <div id="panel"></div>
+  <section class="recentimp" id="recentImp" aria-label="最近导入"></section>`;
+  mountRecent($('#recentImp', root)).catch(e => console.warn('recent', e));
   const p = $('#panel', root);
   if (mode === 'paste') {
     p.innerHTML = `<p class="muted">支持：每行「中文 | English」、中英文交替两行、纯英文段落、带「Doctor:」说话人的对话。会自动拆句并配对，下一步可逐句修改。</p>

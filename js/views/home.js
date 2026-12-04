@@ -6,6 +6,7 @@ import { $, esc, fmtDate, go, toast, sheet } from '../ui.js';
 import * as inst from '../install.js';
 
 export async function render(root) {
+  if (session.quickQ) { go('#/lookup'); return; } // v1.12 分享来的词句：到「查询与翻译」页直接查
   const [mats, cards, revs] = await Promise.all([db.materials.all(), db.cards.all(), db.reviews.all()]);
   const q = dailyQueue(cards, { newLimit: settings.newLimit });
   const days = new Set(revs.map(r => r.day)).size;
@@ -13,12 +14,13 @@ export async function render(root) {
   mats.sort((a, b) => b.updatedAt - a.updatedAt); const top = mats.filter(m => !m.bookId);
   const todayDone = revs.filter(r => r.day === dayNumber() && r.mode !== 'undo').length;
   const inApp = inst.isStandalone() ? '' : inst.inAppName();
+  // v1.12 「今日」页自上而下四组：① 每日一句 ② 每日一课 ③ 打卡记录 ④ 其余原有内容（复习入口、导入入口、最近材料、安装提示）。
+  // 顶栏只留标题（宣传语删掉，「反馈」入口在「我的」页右上角）；查词 / 翻译已搬到底部导航「查询与翻译」。
   root.innerHTML = `
-  <header class="top"><h1>自主学</h1><button class="btn fbtop" id="fbHome" aria-label="反馈问题或提建议">🐞 反馈</button><span class="muted">用你自己的真实内容学英语 · 遇到问题或有想法，点右上角「反馈」告诉我们</span></header>
+  <header class="top hometop"><h1>自主学</h1></header>
   ${inApp ? `<div class="card warnbox" id="inAppTip"><b>⚠️ 请用浏览器打开</b><p>${esc(inst.howText())}</p><button class="btn primary" id="copyLink">复制链接</button></div>` : ''}
-  <div id="licBox"></div>
-  <div id="quickBox"></div>
   <div id="dailyBox"></div>
+  <div id="licBox"></div>
   <section class="card hero">
     <div class="hero-n">${q.all.length}</div>
     <div class="hero-t">${q.all.length ? `今日待复习（到期 ${q.due.length} · 新卡 ${q.fresh.length}）` : (cards.length ? '今天的复习已经完成 🎉' : '还没有生词卡，先去学一段材料')}</div>
@@ -39,9 +41,7 @@ export async function render(root) {
   <div id="installBox"></div>
   <p class="muted small privacy">🔒 你的内容只保存在这台设备的浏览器里。只有你主动使用 AI 或确认使用公共翻译时，相关句子才会发出去。</p>`;
   import('./unlock.js').then(U => U.mountBanner($('#licBox', root))).catch(e => console.warn('license', e)); // v1.9 试用剩余 / 到期提醒
-  import('./quickbox.js').then(async q => { const qb = await q.mountQuick($('#quickBox', root)); if (session.quickQ) { const t = session.quickQ; session.quickQ = null; qb.run(t); } }).catch(e => console.warn(e)); // v1.8 分享来的词句直接查
   import('./daily.js').then(d => d.mountDaily($('#dailyBox', root))).catch(e => console.warn(e));
-  $('#fbHome', root).onclick = async () => (await import('../feedbackui.js')).openFeedback();
   const box = $('#installBox', root);
   const draw = () => {
     if (inst.isStandalone() || inApp) { box.innerHTML = ''; return; }

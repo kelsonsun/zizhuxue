@@ -6,9 +6,9 @@ import * as sp from '../speech.js';
 import * as P from '../practice.js';
 import * as S from '../sense.js';
 import { dayNumber } from '../sm2.js';
-import { settings, saveSettings, CARD_TYPE } from '../state.js';
+import { settings, saveSettings, CARD_TYPE, session, makeCard } from '../state.js';
 import { onLeave } from '../app.js';
-import { $, $$, esc, toast, hilite } from '../ui.js';
+import { $, $$, esc, toast, hilite, helpBtn, helpBody, go } from '../ui.js';
 import { tokenize } from '../textproc.js';
 import { undoBar } from '../matdelete.js';
 import { mountRootBox, partsTiles } from '../rootbox.js';
@@ -42,18 +42,25 @@ const mask = (sent, term) => { const i = sent.toLowerCase().indexOf(term.toLower
 export async function render(root, _a, params = {}) {
   const cards = await db.cards.all(); const reviews = await db.reviews.all(); const today = dayNumber();
   const hist = new Map(); for (const r of reviews) { if (r.q == null) continue; /* 熟练/撤销：不是作答 */ if (!hist.has(r.cardId)) hist.set(r.cardId, []); hist.get(r.cardId).push(r.q); }
-  const sel = P.selectCards(cards, { newLimit: settings.newLimit, max: settings.dailyMax || 40, extra: params.extra ? 10 : 0, today });
+  // v1.12 自选复习 / 每日一课：用选好的内容（已按 ① 做错的/不会的 → ② 学过的 → ③ 从未学过的 排好）；页面刷新后选单丢了就回到复习首页
+  const custom = params.custom ? session.reviewPick : null;
+  if (params.custom && !custom?.items?.length) { go('#/review'); return; }
+  const toCard = it => it.kind === 'card' ? (cards.find(c => c.id === it.card.id) || it.card)
+    : (cards.find(c => c.type === 'sentence' && c.sentenceId === it.sent.sid) || makeCard({ type: 'sentence', term: it.sent.en, zh: it.sent.zh || '', sentence: { en: it.sent.en, zh: it.sent.zh || '' }, material: it.sent.mid, sentenceId: it.sent.sid, source: custom.kind === 'lesson' ? 'daylesson' : 'custom' }));
+  const sel = custom ? { picked: custom.items.map(toCard).filter((c, i, a) => a.findIndex(y => y.id === c.id) === i), dueCount: 0, newCount: 0 }
+    : P.selectCards(cards, { newLimit: settings.newLimit, max: settings.dailyMax || 40, extra: params.extra ? 10 : 0, today });
   if (!sel.picked.length) {
     const seen = cards.filter(c => c.sch && c.sch.seen > 0); const nextDue = seen.map(c => c.sch.due).sort((a, b) => a - b)[0];
     root.innerHTML = `<header class="top"><h1>复习练习</h1></header><div class="empty"><div class="big-emoji">🎉</div><p>${cards.length ? '今天没有需要复习的卡片了。' : '还没有卡片可复习。'}</p>
       <p class="muted">${nextDue != null ? `下一批在 ${dayLabel(nextDue - today)}到期。` : '在材料里点单词收藏，或点 ☆ 收藏句子，就会出现在这里。'}</p>
-      ${seen.length ? `<button class="btn" id="extra">加练：遗忘概率最高的 ${Math.min(10, seen.length)} 张</button>` : ''}<a class="btn primary" href="#/library">去材料库</a></div>`;
+      ${seen.length ? `<button class="btn" id="extra">加练：遗忘概率最高的 ${Math.min(10, seen.length)} 张</button>` : ''}<button class="btn" id="pickOwn">自选复习内容</button><a class="btn primary" href="#/library">去材料库</a></div>`;
     $('#extra', root)?.addEventListener('click', () => render(root, _a, { extra: 1 }));
+    $('#pickOwn', root).onclick = async () => (await import('./reviewpick.js')).openPicker();
     return;
   }
   const ranks = await rankMap(sel.picked);
   const items = sel.picked.map(c => { const d = P.difficulty(c, { rankOf: w => ranks.get(w), hist: hist.get(c.id) || [], today }); return { c, diff: d.score, parts: d.parts, fp: P.forgetProb(c, today) }; });
-  const { order, tailFrom } = P.orderEasyToHard(items);
+  const { order, tailFrom } = custom ? { order: items, tailFrom: items.length } : P.orderEasyToHard(items); // 自选：保持优先级顺序
   order.forEach((x, i) => { x.tail = i >= tailFrom; });
   // v1.6 复习 = 练习，和测验一样以听、读为主：题型按 听 35% · 读 20% · 说 20% · 译 15% · 写 10% 分配（新卡只出听/读理解题；
   // 词根家族的生词前几次仍是 v1.5 的拆解推测/词根配对；“写”的名额给有原句的生词时出原句填空）。作答方式每题自己选：选/说/译/写，按题型记住。
@@ -72,13 +79,14 @@ export async function render(root, _a, params = {}) {
   for (const c of cards) if (c.type === 'sentence' && !seenEn.has(c.term)) { seenEn.add(c.term); pool.push({ id: c.sentenceId || c.id, en: c.term, zh: c.zh || '' }); }
 
   const plan = () => {
-    root.innerHTML = `<header class="top"><h1>今日复习练习</h1><span class="muted">按遗忘曲线挑出 ${order.length} 项 · 到期 ${sel.dueCount} · 新 ${sel.newCount}</span></header>
-      <div class="note small">复习就是练习，<b>以听、读为主</b>：听 35% · 读 20% · 说 20% · 译 15% · 写 10%（新卡只出听/读）。顺序先易后难、易难交叉，<b>最难的放在最后</b>。每题先选<b>不会 / 模糊 / 会 / 熟练</b>，作答方式自己选：<b>选 / 说 / 译 / 写</b>（按题型记住你的选择）。</div>
-      <button class="btn primary big" id="go">开始练习（${order.length} 题）</button>
+    root.innerHTML = `<header class="top"><h1>今日复习与练习 ${helpBtn('hRv')}</h1><span class="muted">按遗忘曲线挑出 ${order.length} 项 · 到期 ${sel.dueCount} · 新 ${sel.newCount}</span></header>
+      ${helpBody('hRv', '复习就是练习，<b>以听、读为主</b>：听 35% · 读 20% · 说 20% · 译 15% · 写 10%（新卡只出听/读）。顺序先易后难、易难交叉，<b>最难的放在最后</b>。每题先选<b>不会 / 模糊 / 会 / 熟练</b>，作答方式自己选：<b>选 / 说 / 译 / 写</b>（按题型记住你的选择）。<br>「系统推荐练习内容」= 按遗忘曲线挑好的这一轮；「自选复习内容」= 自己选范围和题数，按 ① 做错的 / 不会的 → ② 学过的 → ③ 从未学过的 优先出题。')}
+      <div class="rvbtns"><button class="btn primary big" id="go">系统推荐练习内容<small>${order.length} 题</small></button><button class="btn big" id="pickOwn">自选复习内容</button></div>
       <h2>本轮顺序</h2><ol class="plan">${order.map((x, i) => `<li class="pl ${x.tail ? 'tail' : ''}" data-i="${i}" data-qt="${x.qt}"><span class="pl-t">${esc(x.c.term.length > 42 ? x.c.term.slice(0, 41).replace(/\s+\S*$/, '') + '…' : x.c.term)}</span>
         <span class="pl-m"><span class="lvl-${P.level(x.diff)}">${P.level(x.diff)} ${x.diff}</span> · ${RQT[x.qt]} · ${x.c.sch?.seen ? '遗忘概率 ' + pct(x.fp) : '新'}${x.tail ? ' · 压轴' : ''}</span>
         <i class="dbar"><b style="width:${x.diff}%"></b></i></li>`).join('')}</ol>`;
     $('#go', root).onclick = () => draw();
+    $('#pickOwn', root).onclick = async () => (await import('./reviewpick.js')).openPicker();
   };
 
   const queue = order.slice(); const total = order.length; let done = 0; const scores = []; const tally = { dunno: 0, fuzzy: 0, know: 0, master: 0, ok: 0, bad: 0 }; const byTask = {};
@@ -381,11 +389,14 @@ export async function render(root, _a, params = {}) {
   }
   function finish() {
     const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
-    root.innerHTML = `<header class="top"><h1>复习练习</h1></header><div class="empty"><div class="big-emoji">🎉</div><p><b>今天的复习完成了！</b></p>
+    const title = custom?.kind === 'lesson' ? '今天这一课练完了！' : custom ? '自选复习完成了！' : '今天的复习完成了！';
+    if (custom?.kind === 'lesson') import('./daily.js').then(D => D.markLessonDone()).catch(e => console.warn(e));
+    if (custom) session.reviewPick = null;
+    root.innerHTML = `<header class="top"><h1>复习练习</h1></header><div class="empty" id="rvDone"><div class="big-emoji">🎉</div><p><b>${title}</b></p>
       <p class="muted">练习 ${total} 项${avg != null ? `，作答平均 ${avg} 分` : ''}。不会 ${tally.dunno} · 模糊 ${tally.fuzzy} · 会 ${tally.know} · 熟练 ${tally.master}；答对 ${tally.ok}、答错 ${tally.bad}。</p>
       ${Object.keys(byTask).length ? `<div class="skilltab">${['listen', 'read', 'speak', 'trans', 'write'].filter(k => byTask[k]).map(k => `<div class="sk"><b>${RQT[k]}</b><span>${byTask[k].ok}/${byTask[k].n} 对</span></div>`).join('')}</div>` : ''}
       <p class="muted small">间隔：不会→1 天；模糊 对→9 天/错→3 天；会 对→12 天/错→1 天；熟练→不再出现（生词本里可恢复）。</p><a class="btn primary" href="#/">回首页</a></div>`;
-    if (total) import('../celebrate.js').then(C => C.sessionDone({ key: 'review:' + Date.now(), title: '今天的复习完成了！', n: total, ok: tally.ok, avg, lines: [`练习 ${total} 项`, `不会 ${tally.dunno} · 模糊 ${tally.fuzzy} · 会 ${tally.know} · 熟练 ${tally.master}`] })).catch(e => console.warn(e));
+    if (total) import('../celebrate.js').then(C => C.sessionDone({ key: 'review:' + Date.now(), title, n: total, ok: tally.ok, avg, lines: [`练习 ${total} 项`, `不会 ${tally.dunno} · 模糊 ${tally.fuzzy} · 会 ${tally.know} · 熟练 ${tally.master}`] })).catch(e => console.warn(e));
   }
-  if (params.go) { draw(); } else plan();
+  if (params.go || custom) { draw(); } else plan();
 }

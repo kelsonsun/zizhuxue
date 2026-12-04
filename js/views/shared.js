@@ -33,7 +33,7 @@ export async function render(root, _a, params) {
   if (item.skipped?.length) parts.push(`<div class="note small">有 ${item.skipped.length} 个文件太大没收下：${esc(item.skipped.join('、'))}</div>`);
   body.innerHTML = (parts.join('') || '<p class="muted">分享的内容是空的。</p>') + '<button class="btn" id="shClear">🗑 丢掉这次分享</button>';
   const done = () => SH.clear().catch(() => { });
-  $('#shLook', body)?.addEventListener('click', async () => { session.quickQ = tk.text; await done(); go('#/'); });
+  $('#shLook', body)?.addEventListener('click', async () => { session.quickQ = tk.text; await done(); go('#/lookup'); });
   $('#shImp', body)?.addEventListener('click', async () => { session.pendingText = tk.text; await done(); go('#/import?m=paste'); });
   $('#shPaste', body)?.addEventListener('click', async () => { await done(); go('#/import?m=paste'); });
   $$('[data-snap]', body).forEach(b => b.onclick = async () => { session.snapFile = item.files[+b.dataset.snap]; await done(); go('#/snap'); });
