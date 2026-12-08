@@ -401,3 +401,6 @@ details.help.sec>summary{color:inherit}details.help.sec>summary h2{margin:0}deta
 .cpn{align-items:center;margin:6px 0}
 @media (pointer:coarse){.helpbtn{width:44px;height:44px}.fbar .chip,.cpn .chip{min-height:44px}.mrow .mfold{min-height:44px;min-width:44px}}
 .helpbody[hidden],.lszh[hidden]{display:none!important}
+/* v1.12.1 查询结果：立即学习 / 加入复习 */
+.qklearn { margin: 10px 0 8px; }
+.qklearn .btn { min-height: 46px; font-size: 16px; font-weight: 700; }
