@@ -22,6 +22,7 @@ export async function markDone(m, ids, last) {
   const now = Date.now(); for (const id of ids) m.progress.done[id] = now; m.progress.at = now; // v1.12：最近学习时间
   if (last) m.progress.last = last;
   await db.materials.save(m);
+  if (m.source === 'lookup') import('./lookupmat.js').then(L => L.ensureCards(m)).catch(e => console.warn(e)); // v1.12.1 查询来的内容学完自动进复习
   if (m.bookId) { const b = await db.materials.get(m.bookId); if (b) { b.progress = { ...(b.progress || {}), lastChapter: m.id }; await db.materials.save(b); } }
 }
 export async function touchLast(m, last) {

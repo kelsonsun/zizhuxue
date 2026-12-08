@@ -121,6 +121,7 @@ export function customPool(mats, cards, { mids = null, withSents = true, types =
   const out = []; const carded = new Set();
   for (const c of cards) {
     if (c.type === 'sentence' && c.sentenceId) carded.add(c.sentenceId);
+    if (c.source === 'lookup' && c.sentenceId) carded.add(c.sentenceId); // v1.12.1 查询来的单词/短语卡本身就是那一句，不再重复列出材料句
     if (c.sch?.mastered || !inScope(c)) continue;
     if (types && !types.includes(c.type === 'sentence' ? 'sentence' : 'word')) continue;
     out.push({ key: 'c:' + c.id, tier: cardTier(c), kind: 'card', card: c, label: c.term, due: c.sch?.due ?? today, lastQ: c.sch?.lastQ ?? 9 });
