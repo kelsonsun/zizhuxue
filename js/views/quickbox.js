@@ -80,9 +80,13 @@ export async function mountQuick(box, { onCard, ctx = null, hist = true, source 
     const ex = term ? await existing(r.word ? r.word.lemma : term) || await existing(term) : null;
     res.innerHTML = `<div class="card qkcard">${parts.join('')}
       <div class="muted small qkprov">来源：${esc(PROV_ZH[r.prov] || r.prov)}${r.prov === 'ai' || r.prov === 'mymemory' || r.prov === 'chrome' ? '，机器翻译，仅供参考' : ''}${fromHist ? ' · 来自查询历史（没有重新查）' : ''}</div>
-      ${r.word || r.tr ? `<div class="row gap">${ex ? `<span class="tag okt">已在生词本：${esc(ex.term)}</span>` : `<button class="btn primary grow" id="qkCard">⭐ 做成${r.word || r.kind === 'phrase' || r.kind === 'zhword' ? '生词' : '句子'}卡片</button>`}${r.tr && !fromHist ? '<button class="btn" id="qkRetr">换个翻译通道</button>' : ''}</div>` : ''}</div>`;
+      ${r.word || r.tr || r.rev?.length ? `<div class="row gap qklearn"><button class="btn primary grow big" id="qkLearn">▶ 立即学习</button><button class="btn grow big" id="qkReview">＋ 加入复习</button></div>` : ''}
+      ${r.word || r.tr ? `<div class="row gap">${ex ? `<span class="tag okt">已在生词本：${esc(ex.term)}</span>` : `<button class="btn grow" id="qkCard">⭐ 只做成${r.word || r.kind === 'phrase' || r.kind === 'zhword' ? '生词' : '句子'}卡片</button>`}${r.tr && !fromHist ? '<button class="btn" id="qkRetr">换个翻译通道</button>' : ''}</div>` : ''}</div>`;
     $('#qkSay', res)?.addEventListener('click', () => tts.speak(r.word ? r.word.w : r.dir === 'en2zh' ? r.q : r.tr, { rate: settings.rate }).catch(e => toast(e.message)));
     $('#qkCard', res)?.addEventListener('click', () => makeFrom(r));
+    // v1.12.1 任何翻译内容都能立即学习 / 加入复习：自动存成「查询与翻译」材料（同一内容不重复建）
+    $('#qkLearn', res)?.addEventListener('click', async () => { try { const LM = await import('../lookupmat.js'); const { m } = await LM.ensureMaterial(r); await markCarded(r.q); location.hash = '#/lesson/' + m.id; } catch (e) { toast(e.message); } });
+    $('#qkReview', res)?.addEventListener('click', async e => { const b = e.currentTarget; try { const LM = await import('../lookupmat.js'); const { m } = await LM.ensureMaterial(r); const n = await LM.ensureCards(m, { phonetic: r.word?.phonetic || '' }); await markCarded(r.q); b.textContent = '✓ 已加入复习'; b.disabled = true; toast(n ? `已加入复习（${n} 张卡），按遗忘曲线安排` : '已经在复习里了'); onCard?.(); drawHist(); } catch (err) { toast(err.message); } });
     $$('[data-rcard]', res).forEach(b => b.onclick = async () => { const x = r.rev[+b.dataset.rcard]; if (await existing(x.w)) return toast('已在生词本里'); const mine = L.findInMats(mats, x.w)[0];
       await db.cards.save(makeCard({ type: 'word', term: x.w, zh: x.zh, sentence: mine ? { en: mine.en, zh: mine.zh } : null, material: mine?.mid || null, sentenceId: mine?.sid || null, source }));
       b.textContent = '✓ 已加'; b.disabled = true; await markCarded(r.q); toast(`已做成生词卡「${x.w}」，会进入每日复习`); onCard?.(); });
