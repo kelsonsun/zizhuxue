@@ -1,5 +1,5 @@
 {
- "version": "26f995080a",
+ "version": "a894a5c478",
  "files": [
   "css/app.css",
   "data/dict.tsv",
@@ -35,6 +35,7 @@
   "js/licensecode.js",
   "js/licensekey.js",
   "js/lookup.js",
+  "js/lookupmat.js",
   "js/matdelete.js",
   "js/nlp.js",
   "js/offmode.js",
