@@ -156,6 +156,8 @@ chmod 644 /etc/cron.d/zizhuxue-backup
 say "配置 Caddy：https://$DOMAIN（www 跳转到不带 www）"
 if [ -f /etc/caddy/Caddyfile ] && ! grep -q '自主学' /etc/caddy/Caddyfile; then cp /etc/caddy/Caddyfile "/etc/caddy/Caddyfile.bak.$(date +%s)"; fi
 sed "s/zizhuxue\.com/$DOMAIN/g" "$APP_DIR/current/sync-server/deploy/Caddyfile" > /etc/caddy/Caddyfile
+mkdir -p /etc/caddy/sites
+grep -F 'import /etc/caddy/sites/*.caddy' /etc/caddy/Caddyfile >/dev/null || printf '\nimport /etc/caddy/sites/*.caddy\n' >> /etc/caddy/Caddyfile
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || { caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; die "Caddyfile 有误"; }
 systemctl enable caddy >/dev/null 2>&1; systemctl reload caddy 2>/dev/null || systemctl restart caddy
 
