@@ -1,8 +1,9 @@
 {
- "version": "1494fe8920",
+ "version": "2ca98f9760",
  "files": [
   "css/app.css",
   "data/core3650.tsv",
+  "data/courses/catalog.json",
   "data/dict.tsv",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
@@ -19,6 +20,7 @@
   "js/celebrate.js",
   "js/channel.js",
   "js/cloud.js",
+  "js/courses.js",
   "js/daylesson.js",
   "js/db.js",
   "js/deploy.js",
@@ -82,6 +84,7 @@
   "js/views/audioread.js",
   "js/views/bilingual.js",
   "js/views/book.js",
+  "js/views/courses.js",
   "js/views/daily.js",
   "js/views/draft.js",
   "js/views/drillrun.js",
