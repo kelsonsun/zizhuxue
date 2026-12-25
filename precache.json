@@ -1,7 +1,8 @@
 {
- "version": "a894a5c478",
+ "version": "1494fe8920",
  "files": [
   "css/app.css",
+  "data/core3650.tsv",
   "data/dict.tsv",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
@@ -91,6 +92,7 @@
   "js/views/library.js",
   "js/views/lookup.js",
   "js/views/pay.js",
+  "js/views/plan.js",
   "js/views/quickbox.js",
   "js/views/quiz.js",
   "js/views/review.js",
@@ -102,6 +104,7 @@
   "js/views/unlock.js",
   "js/views/vocab.js",
   "js/vocab.js",
+  "js/vocabplan.js",
   "js/zip.js",
   "manifest.webmanifest",
   "offline.html",
