@@ -72,6 +72,7 @@ export async function render(root) {
     const tops = mats.filter(m => !m.bookId); const curF = folders.find(f => f.id === fold);
     root.innerHTML = `
     <header class="top"><h1>个人材料库</h1><a class="btn" href="#/roots" id="toRoots">🌳 词根地图</a><span class="muted">${tops.length} 份材料/书 · ${cards.length} 张卡片</span></header>
+    <a class="crs-banner" href="#/courses" id="toCourses"><div><b>✨ 内置可选课程</b><span class="muted small">5 大系列 · 15 门现成课程，按需加入离线学</span></div><span class="crs-arrow">逛逛 ›</span></a>
     <div class="seg"><a href="#" data-tab="mat" class="${tab === 'mat' ? 'on' : ''}">材料</a><a href="#" data-tab="card" class="${tab === 'card' ? 'on' : ''}">生词本 / 卡片</a></div>
     <div class="searchrow"><input id="q" type="search" placeholder="搜索${tab === 'mat' ? '标题、句子' : '词、释义、原句'}" value="${esc(q)}" aria-label="搜索">${tab === 'mat' ? `<select id="msort" aria-label="材料排序">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${sortKey === k ? 'selected' : ''}>${v}</option>`).join('')}</select>` : ''}</div>
     ${tab === 'mat' ? `

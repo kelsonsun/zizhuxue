@@ -41,6 +41,7 @@ export async function render(root, _a, params) {
   const mode = MODES.some(m => m[0] === params.m) ? params.m : 'paste';
   root.innerHTML = `
   <header class="top"><h1>导入素材</h1><span class="muted">你遇到的、想学的内容，都可以直接放进来</span></header>
+  <a class="note small crs-imp-tip" href="#/courses" id="impToCourses">✨ 想直接选现成课程？<b>逛逛可选课程 →</b></a>
   <div class="seg" role="tablist">${MODES.map(([k, t]) => `<a role="tab" class="${k === mode ? 'on' : ''}" href="#/import?m=${k}">${t}</a>`).join('')}</div>
   <div id="panel"></div>
   <section class="recentimp" id="recentImp" aria-label="最近导入"></section>`;

@@ -120,7 +120,7 @@ export async function render(root, [id], params = {}) {
     root.innerHTML = `
     <header class="top"><a class="back" href="${book ? '#/book/' + book.id : '#/library'}" aria-label="返回">‹</a><h1>${esc(m.title)}</h1>
       <span class="muted">${N} 句 · ${cs.length} 张卡${m.tags?.length ? ' · ' + esc(m.tags.join(' / ')) : ''}</span></header>
-    ${levelBar()}${lv === 'chapter' && !book ? await statusHtml([m.id], m) : ''}${audioUrl ? audioPanel() : ''}${body}
+    ${levelBar()}${m.courseKind === 'quiz' ? `<a class="btn primary big crs-mode-btn" href="#/courses/quiz/${esc(m.courseId || '')}">📝 进入专项刷题（100 题四选一）</a>` : ''}${m.courseKind === 'prep' ? `<a class="btn primary big crs-mode-btn" href="#/courses/prep/${esc(m.courseId || '')}">✍️ 进入介词默写 / 遮词自测</a>` : ''}${lv === 'chapter' && !book ? await statusHtml([m.id], m) : ''}${audioUrl ? audioPanel() : ''}${body}
     ${lv === 'chapter' ? `<h2>本课工具</h2><div class="grid2">
       <a class="btn" href="#/quiz/lesson:${m.id}">📝 测验</a><button class="btn" id="autoWords">🔎 自动选生词（离线词典）</button>${aiBtn('aiCards', '生成词卡')}
       <button class="btn" id="editSents">✏️ 编辑句子</button><button class="btn" id="info">🏷 名称 / 标签 / 删除</button><a class="btn" href="#/roots?m=${m.id}">🌳 本课词根网络</a><a class="btn" href="#/bilingual/${m.id}" id="toBi">📑 双语对照 / 导出</a></div>` : ''}`;
