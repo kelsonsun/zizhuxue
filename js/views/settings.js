@@ -47,7 +47,7 @@ export async function render(root) {
     <div class="field"><label for="dgoal">每日目标（打卡）</label><select id="dgoal">${[5, 10, 20, 30].map(n => `<option ${(settings.dailyGoal || 10) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <label class="check"><input type="checkbox" id="hlk" ${settings.hlKnown !== false ? 'checked' : ''}> 课文里自动高亮学过的生词（生词本里的词再次出现时标出来）</label>
     <label class="check"><input type="checkbox" id="sfxTog" ${settings.sfx !== false ? 'checked' : ''}> 庆祝音效（做完一组、打卡里程碑时播放）</label>
-    <div class="row gap wrap"><a class="btn" href="#/achieve" id="meAch">🏆 成就</a><a class="btn" href="#/vocab" id="meVocab">📊 词汇量统计</a><button class="btn" id="qkHistMe">🔎 查词翻译历史</button></div>
+    <div class="row gap wrap"><a class="btn" href="#/achieve" id="meAch">🏆 成就</a><a class="btn" href="#/vocab" id="meVocab">📊 词汇量统计</a><a class="btn" href="#/plan" id="mePlan">🎯 核心3650词规划</a><button class="btn" id="qkHistMe">🔎 查词翻译历史</button></div>
     <button class="btn" id="tourAgain">🧭 重新观看新手引导</button></section>
 
   <section class="card" id="licCard"></section>

@@ -53,7 +53,7 @@ export async function render(root, _a, params = {}) {
     const seen = cards.filter(c => c.sch && c.sch.seen > 0); const nextDue = seen.map(c => c.sch.due).sort((a, b) => a - b)[0];
     root.innerHTML = `<header class="top"><h1>复习练习</h1></header><div class="empty"><div class="big-emoji">🎉</div><p>${cards.length ? '今天没有需要复习的卡片了。' : '还没有卡片可复习。'}</p>
       <p class="muted">${nextDue != null ? `下一批在 ${dayLabel(nextDue - today)}到期。` : '在材料里点单词收藏，或点 ☆ 收藏句子，就会出现在这里。'}</p>
-      ${seen.length ? `<button class="btn" id="extra">加练：遗忘概率最高的 ${Math.min(10, seen.length)} 张</button>` : ''}<button class="btn" id="pickOwn">自选复习内容</button><a class="btn primary" href="#/library">去材料库</a></div>`;
+      ${seen.length ? `<button class="btn" id="extra">加练：遗忘概率最高的 ${Math.min(10, seen.length)} 张</button>` : ''}<button class="btn" id="pickOwn">自选复习内容</button><a class="btn" href="#/plan" id="toPlanRv">🎯 核心3650词规划</a><a class="btn primary" href="#/library">去材料库</a></div>`;
     $('#extra', root)?.addEventListener('click', () => render(root, _a, { extra: 1 }));
     $('#pickOwn', root).onclick = async () => (await import('./reviewpick.js')).openPicker();
     return;
@@ -82,6 +82,7 @@ export async function render(root, _a, params = {}) {
     root.innerHTML = `<header class="top"><h1>今日复习与练习 ${helpBtn('hRv')}</h1><span class="muted">按遗忘曲线挑出 ${order.length} 项 · 到期 ${sel.dueCount} · 新 ${sel.newCount}</span></header>
       ${helpBody('hRv', '复习就是练习，<b>以听、读为主</b>：听 35% · 读 20% · 说 20% · 译 15% · 写 10%（新卡只出听/读）。顺序先易后难、易难交叉，<b>最难的放在最后</b>。每题先选<b>不会 / 模糊 / 会 / 熟练</b>，作答方式自己选：<b>选 / 说 / 译 / 写</b>（按题型记住你的选择）。<br>「系统推荐练习内容」= 按遗忘曲线挑好的这一轮；「自选复习内容」= 自己选范围和题数，按 ① 做错的 / 不会的 → ② 学过的 → ③ 从未学过的 优先出题。')}
       <div class="rvbtns"><button class="btn primary big" id="go">系统推荐练习内容<small>${order.length} 题</small></button><button class="btn big" id="pickOwn">自选复习内容</button></div>
+      <div class="row gap" style="margin:6px 0"><a class="btn grow" href="#/plan" id="toPlanRv">🎯 核心 3650 词自适应规划</a></div>
       <h2>本轮顺序</h2><ol class="plan">${order.map((x, i) => `<li class="pl ${x.tail ? 'tail' : ''}" data-i="${i}" data-qt="${x.qt}"><span class="pl-t">${esc(x.c.term.length > 42 ? x.c.term.slice(0, 41).replace(/\s+\S*$/, '') + '…' : x.c.term)}</span>
         <span class="pl-m"><span class="lvl-${P.level(x.diff)}">${P.level(x.diff)} ${x.diff}</span> · ${RQT[x.qt]} · ${x.c.sch?.seen ? '遗忘概率 ' + pct(x.fp) : '新'}${x.tail ? ' · 压轴' : ''}</span>
         <i class="dbar"><b style="width:${x.diff}%"></b></i></li>`).join('')}</ol>`;

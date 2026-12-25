@@ -20,6 +20,7 @@ export async function render(root) {
   <header class="top hometop"><h1>自主学</h1></header>
   ${inApp ? `<div class="card warnbox" id="inAppTip"><b>⚠️ 请用浏览器打开</b><p>${esc(inst.howText())}</p><button class="btn primary" id="copyLink">复制链接</button></div>` : ''}
   <div id="dailyBox"></div>
+  <div id="planBox"></div>
   <div id="licBox"></div>
   <section class="card hero">
     <div class="hero-n">${q.all.length}</div>
@@ -42,6 +43,7 @@ export async function render(root) {
   <p class="muted small privacy">🔒 你的内容只保存在这台设备的浏览器里。只有你主动使用 AI 或确认使用公共翻译时，相关句子才会发出去。</p>`;
   import('./unlock.js').then(U => U.mountBanner($('#licBox', root))).catch(e => console.warn('license', e)); // v1.9 试用剩余 / 到期提醒
   import('./daily.js').then(d => d.mountDaily($('#dailyBox', root))).catch(e => console.warn(e));
+  import('./plan.js').then(P => P.mountPlanCard($('#planBox', root))).catch(e => console.warn(e));
   const box = $('#installBox', root);
   const draw = () => {
     if (inst.isStandalone() || inApp) { box.innerHTML = ''; return; }
