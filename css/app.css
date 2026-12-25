@@ -404,3 +404,69 @@ details.help.sec>summary{color:inherit}details.help.sec>summary h2{margin:0}deta
 /* v1.12.1 查询结果：立即学习 / 加入复习 */
 .qklearn { margin: 10px 0 8px; }
 .qklearn .btn { min-height: 46px; font-size: 16px; font-weight: 700; }
+
+/* v1.13.0 核心 3650 词自适应学习规划（复刻紧凑速览网格 + 红线红勾） */
+.vp-pick3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vp-pick3 .btn{flex-direction:column;gap:2px;padding:10px 6px;min-height:60px}
+.vp-pick3 .btn small{font-size:12px;opacity:.85;font-weight:400}
+.vp-bar{height:8px;background:#e9e6dd;border-radius:99px;overflow:hidden}.vp-bar.big{height:10px}
+.vp-bar b{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .25s}
+.vp-weak-txt{color:var(--bad);font-weight:600}
+.vp-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.vp-kpi{background:#f7f5f0;border-radius:10px;padding:8px 6px;text-align:center}
+.vp-kpi b{display:block;font-size:20px;line-height:1.2;color:var(--ink)}
+.vp-kpi span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.vp-kpi.ok b{color:var(--ac)}.vp-kpi.weak b{color:var(--bad)}
+.vp-adj{background:#fff5f3;border:1px solid #f0c2ba;color:#8e251b;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px;line-height:1.45}
+.vp-grid-ov{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.vp-grid-ov{grid-template-columns:repeat(3,1fr)}}
+.vp-day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.vp-day-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:13px}
+.vp-clear-tag{background:#fdecea;color:var(--bad)}
+.vp-day-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vp-thumb{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:84px;padding:7px 6px;border:1px solid var(--line);border-radius:10px;background:#fcfbf8;text-decoration:none;color:var(--ink);overflow:hidden}
+.vp-thumb.cur{border:2px solid var(--ac);background:var(--ac2)}
+.vp-thumb.clear{border-color:#ebb4ad;background:#fff8f7}
+.vp-thumb.done{border-color:#e8b0a8;background:#fffafa}
+.vp-th-top{display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.25;white-space:nowrap}
+.vp-th-top b{font-size:12px}
+.vp-th-lines{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.vp-th-lines i{display:block;height:2px;background:#e4dfd5;border-radius:2px}
+.vp-thumb.done .vp-th-lines i{background:#f0c4bd}
+.vp-th-meta{font-size:12px;line-height:1.2}
+.vp-done-lbl{color:#c0392b;font-weight:700}.vp-cur-lbl{color:var(--ac);font-weight:700}.vp-rev-lbl{color:var(--warn);font-weight:600}
+.vp-chk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:rgba(214,40,40,.82);pointer-events:none;transform:rotate(-8deg);text-shadow:0 1px 0 #fff}
+
+/* 半天块速览网格 */
+.vp-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.vp-toolbar .btn{flex:1;min-width:100px;min-height:44px;font-size:14px}
+.vp-legend{background:#f7f5f0;border-radius:10px;padding:6px 10px;margin:0 0 10px;font-size:12px}
+.vp-reflow{background:#fff8f6;border-color:#f0c2ba}
+.vp-sheet{display:flex;flex-direction:column;gap:5px}
+.vp-wrow{display:flex;align-items:stretch;gap:4px}
+.vp-wcells{flex:1;min-width:0;display:grid;gap:4px}
+.vp-wcells.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vp-wcells.cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.vp-cell{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:54px;padding:5px 5px 4px;border:1px solid #e6e2d8;border-radius:8px;background:#fff;cursor:pointer;user-select:none;transition:background .12s,border-color .12s;overflow:hidden}
+.vp-en-row{display:flex;align-items:center;justify-content:space-between;gap:2px}
+.vp-en{font-size:13px;font-weight:600;color:var(--ink);line-height:1.2;word-break:break-word;overflow-wrap:anywhere}
+.vp-spk{flex:0 0 auto;border:0;background:transparent;padding:0;margin:-2px -2px -2px 0;min-width:18px;min-height:22px;font-size:11px;cursor:pointer;opacity:.65;line-height:1}
+.vp-spk:active{opacity:1}
+.vp-zh{font-size:12px;color:var(--mut);line-height:1.25;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vp-zh.masked{background:#e7e3d8;color:transparent;border-radius:4px}
+/* 视频同款红线划过效果 */
+.vp-cell.st-known,.vp-cell.st-mastered{background:#f9fcf9;border-color:#cde3d4}
+.vp-cell.st-known::after,.vp-cell.st-mastered::after{content:"";position:absolute;left:4px;right:4px;top:44%;height:2px;background:rgba(214,40,40,.72);transform:rotate(-3deg);pointer-events:none}
+.vp-cell.st-mastered{background:#eef8f2;border-color:#98cfb0}
+.vp-cell.st-fuzzy{background:#fff8df;border-color:#e5b94c}
+.vp-cell.st-unknown{background:#fdecea;border-color:#d9534f}
+.vp-cell.st-unknown .vp-en{color:#a8241d}
+.vp-rowbtn{flex:0 0 34px;min-height:44px;padding:0;border:1px solid #ecc0b9;border-radius:8px;background:#fff5f3;color:#c0392b;font-size:13px;font-weight:700;cursor:pointer}
+.vp-rowbtn.done{background:#d62828;border-color:#d62828;color:#fff}
+.vp-footbar{position:sticky;bottom:calc(var(--tab) + 8px + env(safe-area-inset-bottom));z-index:5;padding:8px 0 2px;background:linear-gradient(to top,var(--bg) 78%,transparent)}
+.vp-done-box{text-align:center;padding:6px 0}
+.vp-big-chk{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:#fdecea;color:#d62828;font-size:40px;font-weight:900;line-height:64px}
+.vp-adj-pop{background:#fff8f0;border:1px solid #f0dca0;border-radius:10px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.5;margin:8px 0}
+.vp-qcard{text-align:center;padding:8px 0}
+.vp-qw{font-size:30px;font-weight:700;margin:8px 0 2px;color:var(--ink)}
+.vp-qzh{background:#f7f5f0;border-radius:10px;padding:10px;margin:10px 0;font-size:16px}
