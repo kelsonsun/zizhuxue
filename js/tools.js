@@ -137,7 +137,7 @@ export function openPractice(ctx, s, opts = {}) {
     <div class="row gap wrap" id="anabtn"></div>
     <h3>收藏与表达</h3>
     <div class="row gap wrap"><button class="btn" id="pstar">☆ 收藏句子</button>${aiBtn('pexpr', '地道表达')}</div>
-    <div id="exres"></div>`, { onClose: () => { loopTok++; tts.cancel(); void sp.abortLiveShadowing(); ctx.refresh?.(); } });
+    <div id="exres"></div>`, { onClose: () => { loopTok++; tts.cancel(); void sp.abortLiveShadowing(); recorder = null; ctx.refresh?.(); } });
   const E = id => $(id, sh.el);
   sh.el.addEventListener('click', e => { const w = e.target.closest('[data-w]'); if (w) openWordSheet(ctx, s, +w.dataset.k); });
   const saySent = rate => tts.speak(s.en, { rate }).catch(e => toast(e.message));
@@ -149,14 +149,18 @@ export function openPractice(ctx, s, opts = {}) {
     if (!on) { tts.cancel(); return; }
     while (my === loopTok) { const r = await tts.speak(s.en, { rate: ctx.rate() }).catch(() => 'err'); if (r === 'err' || r === 'interrupted' || my !== loopTok) break; await new Promise(r => setTimeout(r, 400)); }
   };
+  const pauseMine = () => { const a = E('#myaudio'); if (a) { try { a.pause(); } catch { } } };
   const showRec = (r) => {
     const og = ctx.hasOrig?.(s);
-    let h = `<div class="ab"><audio controls src="${r.url}" id="myaudio"></audio><div class="row gap wrap"><button class="btn" id="aOrig">${og ? '听原声' : '听原句'}</button><button class="btn" id="aMine">听我的</button><button class="btn" id="aBoth">对比：${og ? '原声' : '原句'}→我的</button></div></div>`;
+    const prevAudio = E('#myaudio'); if (prevAudio) { try { prevAudio.pause(); prevAudio.removeAttribute('src'); prevAudio.load(); } catch { } }
+    let h = r.url
+      ? `<div class="ab"><audio controls src="${r.url}" id="myaudio" preload="metadata"></audio><div class="row gap wrap"><button class="btn" id="aOrig">${og ? '听原声' : '听原句'}</button><button class="btn" id="aMine">听我的</button><button class="btn" id="aBoth">对比：${og ? '原声' : '原句'}→我的</button></div></div>`
+      : `<div class="note" id="recempty">这次没有录到声音，无法回放。请再点「再来一次」重新跟读。</div>`;
     if (r.asr && r.transcript) {
       const sc = sp.scoreSpeech(s.en, r.transcript);
       h += `<div class="score ${sc.score >= 80 ? 'good' : sc.score >= 50 ? 'mid' : 'low'}"><b>${sc.score}</b> 分</div>
         <div class="diff" aria-label="逐词比对">${sc.tokens.map(t => `<span class="${t.status}" ${t.heard ? `title="识别为：${esc(t.heard)}"` : ''}>${esc(t.w)}</span>`).join(' ')}</div>
-        <div class="muted small">识别到：${esc(r.transcript)}</div>
+        <div class="muted small">识别到：${esc(r.transcript)}${r.source === 'local' ? '（由本机转写这次录音得到）' : r.source === 'ai' ? '（由 AI 转写这次录音得到）' : ''}</div>
         <div class="legend"><span class="ok">读对</span> <span class="wrong">读错/识别不同</span> <span class="miss">漏读</span></div>`;
     } else if (r.asr) h += `<div class="note">没有识别到声音，请靠近麦克风再试一次。${r.error ? '（' + esc(r.error) + '）' : ''}</div>`;
     else h += `<div class="note">此浏览器不支持语音识别，只能录音回放，无法评分。${r.error ? esc(r.error) : ''}</div>`;
@@ -164,21 +168,39 @@ export function openPractice(ctx, s, opts = {}) {
     h += `<div class="muted small">⚠ ${sp.ASR_LABEL}。识别结果受口音、噪音和浏览器影响，分数只是参考，不代表发音水平。</div>`;
     E('#recres').innerHTML = h;
     const mine = E('#myaudio');
+    // 播放自然结束时立刻 pause + 归零：iOS 上音频“自然播完”后，下一次 MediaRecorder 可能录到空文件（WebKit bug 305827）
+    if (mine) mine.addEventListener('ended', () => { try { mine.pause(); mine.currentTime = 0; } catch { } });
     const orig = () => og ? ctx.playOrig(s).catch(e => toast(e.message)) : tts.speak(s.en, { rate: ctx.rate() }).catch(e => toast(e.message));
-    E('#aOrig').onclick = () => orig(); E('#aMine').onclick = () => { tts.cancel(); mine.currentTime = 0; mine.play(); };
-    E('#aBoth').onclick = async () => { await orig(); mine.currentTime = 0; mine.play(); };
+    if (mine) {
+      E('#aOrig').onclick = () => orig(); E('#aMine').onclick = () => { tts.cancel(); mine.currentTime = 0; mine.play().catch(() => { }); };
+      E('#aBoth').onclick = async () => { await orig(); mine.currentTime = 0; mine.play().catch(() => { }); };
+    }
   };
   if (recs.has(s.id)) showRec(recs.get(s.id));
+  let busy = false;
   E('#rec').onclick = async (e) => {
     const btn = e.currentTarget;
+    if (busy) return;
     if (recorder) {
-      btn.disabled = true; const r = await recorder.stop(); recorder = null; btn.disabled = false;
+      busy = true; btn.disabled = true;
+      let r;
+      try { r = await recorder.stop(); } catch (err) { recorder = null; busy = false; btn.disabled = false; btn.textContent = '🎙 再来一次'; btn.classList.remove('recording'); toast('这次录音没有完成：' + (err.message || err), 5000); return; }
+      recorder = null; btn.disabled = false; busy = false;
       btn.textContent = '🎙 再来一次'; btn.classList.remove('recording');
       if (r.asr && r.transcript) attempts.push({ score: sp.scoreSpeech(s.en, r.transcript).score, transcript: r.transcript, at: Date.now(), source: r.source || 'browser' });
-      r.attempts = attempts.slice(); recs.set(s.id, r); showRec(r); return;
+      const old = recs.get(s.id);
+      r.attempts = attempts.slice(); recs.set(s.id, r); showRec(r);
+      if (old?.url && old.url !== r.url) setTimeout(() => { try { URL.revokeObjectURL(old.url); } catch { } }, 1000);
+      return;
     }
-    try { tts.cancel(); recorder = await sp.startShadowing({ useAsr: settings.useAsr }); btn.textContent = '■ 说完了，停止并评分'; btn.classList.add('recording'); }
-    catch (err) { toast(err.message, 6000); E('#recres').innerHTML = `<div class="note">${esc(err.message)}</div>`; }
+    busy = true;
+    try {
+      tts.cancel(); pauseMine();
+      const starting = sp.startShadowing({ useAsr: settings.useAsr }); // 同步发起，保住点击手势
+      recorder = await starting; btn.textContent = '■ 说完了，停止并评分'; btn.classList.add('recording');
+    }
+    catch (err) { recorder = null; toast(err.message, 6000); E('#recres').innerHTML = `<div class="note">${esc(err.message)}</div>`; }
+    busy = false;
   };
   // —— 语法与翻译方法 ——
   nlp.tag(s.en).then(tg => { E('#localpos').innerHTML = tg.map(t => `<span class="pw pos-${t.pos || 'x'}"><b>${esc(t.w)}</b><i>${esc(t.posZh)}${t.forms.length ? '·' + esc(t.forms.join('/')) : ''}</i></span>`).join('') + '<div class="muted small">基础词性标注（本地规则，离线，可能有误，仅供参考）</div>'; }).catch(e => { E('#localpos').innerHTML = `<span class="muted small">本地词性标注不可用：${esc(e.message)}</span>`; });
